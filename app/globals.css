@@ -1,0 +1,204 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ───────────── Theme tokens (RGB triplets so Tailwind alpha works) ───────────── */
+:root {
+  --paper: 251 250 245;
+  --ink: 22 27 58;
+  --surface: 238 241 248;
+  --surface-dark: 226 232 244;
+  --line: 201 214 236;
+  --muted: 90 97 128;
+  --accent: 47 85 255;
+  --accent-ink: 255 255 255;
+  --accent-soft: 201 214 255;
+  --board: 27 40 35;
+  --board-raised: 36 53 47;
+  --chalk: 243 243 236;
+  --mint: 127 224 176;
+  --pink: 255 143 163;
+  --grid: 201 214 236;
+}
+
+/* Chalkboard mode: the whole site flips to the board palette. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: 27 40 35;
+  --ink: 243 243 236;
+  --surface: 36 53 47;
+  --surface-dark: 46 67 59;
+  --line: 56 78 69;
+  --muted: 168 185 176;
+  --accent: 127 224 176;
+  --accent-ink: 18 33 27;
+  --accent-soft: 52 92 75;
+  --board: 14 23 19;
+  --board-raised: 24 37 31;
+  --grid: 255 255 255;
+}
+
+/* Dark sections (works in both themes): board background, chalk text, mint accent. */
+.on-dark {
+  --paper: var(--board);
+  --ink: var(--chalk);
+  --surface: var(--board-raised);
+  --surface-dark: 46 67 59;
+  --line: 64 86 77;
+  --muted: 168 185 176;
+  --accent: var(--mint);
+  --accent-ink: 18 33 27;
+  --grid: 255 255 255;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+  }
+
+  ::selection {
+    @apply bg-accent text-accent-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Small parenthesised label, e.g. "(About Me)" */
+  .eyebrow {
+    @apply font-mono text-xs uppercase tracking-[0.12em] text-muted;
+  }
+
+  .section-title {
+    @apply font-display text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-5xl;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-paper transition-transform duration-200 hover:-translate-y-0.5;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-current px-5 py-2.5 text-sm font-medium transition-colors duration-200;
+  }
+
+  .chip {
+    @apply rounded-full bg-paper px-3 py-1.5 font-mono text-[11px] text-ink ring-1 ring-line;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ───────────── Scroll animation support ───────────── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+/* Pre-JS hidden states. Only when motion is allowed, JS is on, and the
+   animation runtime hasn't failed (see inline script in layout.tsx).
+   GSAP writes inline styles on mount, which override these rules. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not(.anim-off) [data-gsap] {
+    opacity: 0;
+  }
+  html.js:not(.anim-off) [data-gsap-children] > * {
+    opacity: 0;
+  }
+  html.js:not(.anim-off) [data-clip] {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+/* Preloader (shown only on the first visit of a session) */
+.preloader {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+}
+html.preload .preloader {
+  display: flex;
+}
+html.preload {
+  overflow: hidden;
+}
+html.anim-off .preloader {
+  display: none !important;
+}
+
+/* Never allow sideways page scroll (clip, unlike hidden, keeps pin/sticky working). */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Notebook look */
+.paper-grid {
+  background-image:
+    linear-gradient(rgb(var(--grid) / 0.9) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--grid) / 0.9) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+html[data-theme="dark"] .paper-grid {
+  background-image:
+    linear-gradient(rgb(var(--grid) / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--grid) / 0.06) 1px, transparent 1px);
+}
+.dashed-card {
+  border: 2px dashed rgb(var(--line));
+}
+.chalk-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+
+/* Touch devices: grow the hit area of small text links/buttons to ~44px without changing the layout. */
+@media (pointer: coarse) {
+  .tap {
+    position: relative;
+  }
+  .tap::after {
+    content: "";
+    position: absolute;
+    inset: -13px -10px;
+  }
+}
+
+/* Chalkboard mode: faint chalk rim so the dark shirt keeps its silhouette */
+html[data-theme="dark"] [data-photo-in] img {
+  filter: drop-shadow(0 0 1.5px rgb(var(--chalk) / 0.55)) drop-shadow(0 0 14px rgb(var(--mint) / 0.12));
+}
